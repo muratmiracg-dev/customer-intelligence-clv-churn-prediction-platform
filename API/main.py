@@ -74,14 +74,21 @@ def _risk_band(probability: float) -> str:
     return "Critical"
 
 
+# Portfolio scoring bands customers by production quartile of predicted CLV; the floors
+# of those quartiles are persisted with the model so a single customer scored here gets
+# the band the Customer 360 and dashboards show. (Fixed 500/1,500/3,500 cut-offs used to
+# disagree with the portfolio for 23.6% of customers.)
+CLV_BAND_FLOORS: dict[str, float] = {
+    band: float(value) for band, value in MODEL_METADATA["clv_band_floors"].items()
+}
+
+
 def _clv_band(clv: float) -> str:
-    if clv < 500:
-        return "Low"
-    if clv < 1500:
-        return "Developing"
-    if clv < 3500:
-        return "High"
-    return "Strategic"
+    band = "Low"
+    for name, floor in CLV_BAND_FLOORS.items():
+        if clv >= floor:
+            band = name
+    return band
 
 
 @app.get("/health")
@@ -97,6 +104,7 @@ def model_info() -> dict[str, object]:
         "clv_champion": MODEL_METADATA["clv_champion"],
         "feature_count": len(MODEL_METADATA["feature_columns"]),
         "explainability_method": MODEL_METADATA["explainability"]["method"],
+        "clv_band_floors": CLV_BAND_FLOORS,
     }
 
 

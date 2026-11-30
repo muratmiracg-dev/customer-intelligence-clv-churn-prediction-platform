@@ -12,6 +12,11 @@
   "churn_champion": "Random Forest (calibrated champion)",
   "clv_champion": "Random Forest Regressor",
   "churn_threshold": 0.32,
+  "clv_band_floors": {
+    "Developing": 49.970464753093594,
+    "High": 1390.1419618831105,
+    "Strategic": 2517.6528317561397
+  },
   "feature_columns": [
     "recency_days",
     "frequency_12m",

@@ -442,7 +442,7 @@ def train_clv_models(
     production_scored["clv_band"] = pd.qcut(
         production_scored["predicted_clv_12m"].rank(method="first"),
         q=4,
-        labels=["Low", "Developing", "High", "Strategic"],
+        labels=list(CLV_BAND_LABELS),
     ).astype(str)
     return RegressionArtifacts(
         model=champion,
@@ -452,6 +452,25 @@ def train_clv_models(
         train_frame=train_frame,
         test_frame=test_frame,
     )
+
+
+CLV_BAND_LABELS = ("Low", "Developing", "High", "Strategic")
+
+
+def clv_band_floors(production_scored: pd.DataFrame) -> dict[str, float]:
+    """Lowest predicted CLV in each production quartile band above "Low".
+
+    Persisted with the model so that single-customer scoring (API) assigns the same
+    band as the portfolio scoring, which bands customers by production quartile.
+    """
+    floors = production_scored.groupby("clv_band")["predicted_clv_12m"].min()
+    missing = [label for label in CLV_BAND_LABELS if label not in floors.index]
+    if missing:
+        raise ValueError(f"Production scoring has no customers in CLV bands {missing}")
+    values = [float(floors[label]) for label in CLV_BAND_LABELS[1:]]
+    if values != sorted(values):
+        raise ValueError("CLV band floors must increase with the band")
+    return dict(zip(CLV_BAND_LABELS[1:], values, strict=True))
 
 
 def population_stability_index(

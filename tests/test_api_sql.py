@@ -3,6 +3,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+import pandas as pd
 import pytest
 from API.main import _clv_band, _risk_band, app
 from fastapi.testclient import TestClient
@@ -72,10 +73,21 @@ def test_risk_band_boundaries(probability: float, expected: str) -> None:
 
 @pytest.mark.parametrize(
     ("value", "expected"),
-    [(100, "Low"), (900, "Developing"), (2500, "High"), (5000, "Strategic")],
+    [(10, "Low"), (900, "Developing"), (2000, "High"), (5000, "Strategic")],
 )
 def test_clv_band_boundaries(value: float, expected: str) -> None:
     assert _clv_band(value) == expected
+
+
+def test_api_clv_band_matches_portfolio_band_for_every_customer() -> None:
+    # The API used fixed 500/1,500/3,500 cut-offs while the portfolio bands by quartile,
+    # so the same CLV was e.g. "High" in the API and "Strategic" in the Customer 360.
+    customer_360 = pd.read_csv(PROJECT_ROOT / "Data" / "Processed" / "customer_360.csv")
+    api_bands = customer_360["predicted_clv_12m"].map(_clv_band)
+    mismatched = customer_360.loc[api_bands != customer_360["clv_band"]]
+    assert mismatched.empty, mismatched[["customer_id", "predicted_clv_12m", "clv_band"]]
+    floors = TestClient(app).get("/model-info").json()["clv_band_floors"]
+    assert list(floors) == ["Developing", "High", "Strategic"]
 
 
 def test_sqlite_views() -> None:

@@ -25,6 +25,7 @@ from .features import (
 )
 from .modeling import (
     build_drift_report,
+    clv_band_floors,
     train_churn_models,
     train_clv_models,
 )
@@ -289,6 +290,7 @@ def run_pipeline(seed: int = CONFIG.seed) -> dict[str, object]:
         "churn_champion": str(churn.comparison.iloc[0]["model"]),
         "clv_champion": str(clv.comparison.iloc[0]["model"]),
         "churn_threshold": churn.threshold,
+        "clv_band_floors": clv_band_floors(clv.production_scored),
         "feature_columns": FEATURE_COLUMNS,
         "explainability": shap_metadata,
         "python_version": platform.python_version(),

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The scoring API now assigns the same CLV band as the portfolio. `/score` used fixed
+  500/1,500/3,500 cut-offs while the Customer 360, campaigns and dashboards band customers by
+  production quartile (floors 50/1,390/2,518), so 1,416 of 6,000 customers (23.6%) got a different
+  band from the API (e.g. CLV 400 "Low" vs "Developing", 3,000 "High" vs "Strategic"). The
+  quartile floors are now written to `Models/model_metadata.json` (`clv_band_floors`), used by
+  the API and exposed by `/model-info`; a test checks all 6,000 customers.
 - Made the synthetic data reproducible. Each order's `primary_category` was
   `max(set(categories), key=count)`, so ties were broken by string-hash order, which Python
   randomises per process: every pipeline run produced different raw orders and therefore
