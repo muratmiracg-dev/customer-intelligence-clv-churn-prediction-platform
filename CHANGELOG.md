@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The Power BI project still embedded the tables from before the reproducibility fix (9 of its
+  tables, e.g. 2,478 vs 2,473 critical-risk customers, churn ROC-AUC 0.8666 vs 0.8668, SHAP
+  `sessions_90d` share 53.8% vs 52.9%), so its dashboards disagreed with `Data/Processed`, the PDF
+  and the API. Rebuilt `model.bim` and the PBIP zip with `Tools/build_pbip.py` and refreshed the
+  release manifest. `tests/test_pbip_freshness.py` rebuilds every table from `Data/Processed` and
+  fails when the committed model or its zip copy is stale.
 - The scoring API now assigns the same CLV band as the portfolio. `/score` used fixed
   500/1,500/3,500 cut-offs while the Customer 360, campaigns and dashboards band customers by
   production quartile (floors 50/1,390/2,518), so 1,416 of 6,000 customers (23.6%) got a different
@@ -16,7 +22,7 @@
   `Models/` and `SQL/`; headline figures move slightly (high/critical-risk customers 2,682 ->
   2,683, revenue at risk TRY 5.97M -> 5.93M, churn ROC-AUC 0.8666 -> 0.8668, operating
   threshold 0.33 -> 0.32, CLV MAE TRY 1,258 -> 1,259, campaign budget TRY 236.4K -> 236.5K). README, model cards and delivery notes
-  updated; the Excel, deck, PDF, Power BI and Tableau files are static exports of the earlier run.
+  updated; the Excel and deck files are static exports of the earlier run.
 - Seeded SHAP's permutation explainer. Without a seed the sampled permutations changed every
   run, so `shap_global_importance.csv` moved by up to ~1.5% (sessions_90d mean |SHAP| 0.2758 to
   0.2797 across runs) and local explanations by more.

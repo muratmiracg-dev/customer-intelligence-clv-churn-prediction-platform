@@ -230,10 +230,13 @@ See [QA Report](Delivery/QA_Report.md), [Churn Model Card](Docs/model_card_churn
 
 ## Limitations
 
-- The Excel planner, decks, PDF report, Power BI and Tableau files are static exports of the
-  run before the November 2026 reproducibility fix; their figures differ slightly from
-  `Data/Processed` (for example 2,682 vs 2,683 high/critical-risk customers). `Data/`,
-  `Models/` and `SQL/` are the current source of truth and are rebuilt and compared in CI.
+- The Excel planner and the two decks are static exports of the run before the November 2026
+  reproducibility fix (their builders need a tool that is not part of this repository); their
+  figures differ slightly from `Data/Processed` (for example 2,682 vs 2,683 high/critical-risk
+  customers). The PDF report, Power BI project and Tableau workbook are rebuilt from
+  `Data/Processed` by `Tools/`, and `tests/test_pbip_freshness.py` fails if the Power BI model
+  embeds stale tables. `Data/`, `Models/` and `SQL/` are the current source of truth and are
+  rebuilt and compared in CI.
 - Data is synthetic and does not establish real-world commercial uplift.
 - Campaign economics are expected-value estimates and require controlled experiments.
 - CLV represents a 12-month gross-margin horizon, not an unlimited customer lifetime.
